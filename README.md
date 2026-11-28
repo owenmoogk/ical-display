@@ -16,7 +16,7 @@ browser ──▶ ical.owenmoogk.com (Cloudflare Tunnel → basement server)
               └ GitHub sign-in, sessions (tokens never reach the browser)
 browser ──▶ Google Calendar API (events are fetched in the browser, as before)
 
-server's data/ ──▶ NAS, nightly tar.gz (homelab repo's backup script)
+server's data/ ──▶ NAS, nightly tar.gz (backup service in compose.yaml, 30 days kept)
 ```
 
 - **Data** lives only on the server, in `~/ical-display/data/calendars.json`. Owners and
@@ -100,7 +100,11 @@ cp <repo>/backend/deploy/deploy.sh . && chmod +x deploy.sh
 printf 'TAG=\nAPP_UID=%s\nAPP_GID=%s\n' "$(id -u)" "$(id -g)" > .env
 ```
 The container shares the host network and listens on `127.0.0.1:8789` (the-compiler uses
-8788). Add `~/ical-display/data` to the NAS backup script.
+8788). `data/` is backed up nightly to the NAS by the `backup` service in the same compose file
+(see its comments to change the time or destination). To restore, stop the app (`docker compose down`),
+untar the newest `/mnt/nas/minecraft/server-state/ical-display/ical-display_*.tar.gz` into the app's folder
+(`tar -xzf <archive> --strip-components=1 -C ~/ical-display`; it holds `data/`), and start it again
+(`docker compose up -d`).
 
 Add a **new** deploy key to `~/.ssh/authorized_keys` (a forced command is per key):
 ```

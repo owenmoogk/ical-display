@@ -141,7 +141,7 @@ One-time setup (written up in the README as in the-compiler):
 3. **Cloudflare tunnel:** `ical.owenmoogk.com` → `http://localhost:8789`.
 4. **Repo secrets / vars:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `CF_ACCESS_CLIENT_ID`,
    `CF_ACCESS_CLIENT_SECRET`, `SESSION_KEY`, `APP_CLIENT_SECRET`; vars `DEPLOY_HOST`,
-   `DEPLOY_USER`. Add `data/` to the NAS backup script.
+   `DEPLOY_USER`. `data/` is backed up by the `backup` service in `compose.yaml`.
 
 ## 5. Order of work
 
