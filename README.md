@@ -56,23 +56,25 @@ yarn typecheck
 yarn build
 ```
 
-## Releasing
+## Deploying
 
-```sh
-yarn ver:patch   # or ver:minor / ver:major
-```
-
-This bumps the root version and pushes a `vX.Y.Z` tag. CI then:
+Every push to `main` deploys the frontend and backend together. CI:
 
 1. lints, typechecks and builds;
-2. creates a GitHub Release with `backend-dist` and `frontend-dist` zips;
+2. builds the backend Docker image (`Dockerfile`) and pushes it to
+   `ghcr.io/owenmoogk/ical-display:<version>` (and `:latest`), where the version is the date and
+   run number, e.g. `v2026.1227.45`;
 3. deploys `frontend/dist` to GitHub Pages;
-4. builds the backend Docker image (`Dockerfile`) and pushes it to
-   `ghcr.io/owenmoogk/ical-display:vX.Y.Z` (and `:latest`);
-5. SSHes to the server through the Cloudflare Tunnel and pipes `backend/deploy/compose.yaml`
+4. SSHes to the server through the Cloudflare Tunnel and pipes `backend/deploy/compose.yaml`
    and a `secrets.env` built from this repo's secrets into `~/ical-display/deploy.sh`
    (`backend/deploy/deploy.sh`), which installs them, pulls the image, restarts the
    container, checks `/healthz`, and rolls back if the check fails.
+
+To mark a version, push a tag. It only creates a GitHub Release with `backend-dist` and `frontend-dist` zips; it doesn't deploy:
+
+```sh
+git tag v1.2.3 && git push origin v1.2.3
+```
 
 ## One-time setup
 

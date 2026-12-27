@@ -1,4 +1,4 @@
-# Backend (calendars API). Built and pushed to ghcr.io by CI for each v* tag;
+# Backend (calendars API). Built and pushed to ghcr.io by CI on each push to main;
 # backend/deploy/compose.yaml runs it on the server. The frontend is on GitHub Pages.
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -10,6 +10,9 @@ RUN yarn install --frozen-lockfile --non-interactive
 COPY tsconfig.base.json ./
 COPY shared shared
 COPY backend backend
+# Shown on /healthz. CI passes the deploy version.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 # tsup bundles everything into backend/dist/server.js, so the runtime image needs no node_modules.
 RUN yarn workspace @ical/backend build
 
